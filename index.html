@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Countdown Pro - Event & Date Countdown Timer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Canvas for Celebration Animations -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <h1>Countdown Pro</h1>
+      </div>
+      <div class="header-actions">
+        <button id="toggle-ms-btn" class="icon-btn" title="Toggle Milliseconds">
+          <span class="btn-text-badge">.00</span>
+        </button>
+        <button id="toggle-sound-btn" class="icon-btn active" title="Toggle Sound">
+          <svg id="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="toggle-haptic-btn" class="icon-btn active" title="Toggle Vibration">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="1" y1="5" x2="1" y2="19"></line>
+            <line x1="23" y1="5" x2="23" y2="19"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Quick Timer View -->
+      <section id="timer-view" class="view-section active">
+        <!-- Active Target Banner -->
+        <div id="active-event-banner" class="active-banner hidden">
+          <span class="banner-tag">FOCUS EVENT</span>
+          <span id="active-event-title" class="banner-title">Project Launch</span>
+          <button id="clear-active-event" class="banner-close-btn">&times;</button>
+        </div>
+
+        <!-- Preset Chips -->
+        <div class="presets-scroll">
+          <button class="preset-chip active" data-preset="pomodoro" data-time="1500">Pomodoro 25m</button>
+          <button class="preset-chip" data-preset="short_break" data-time="300">Short Break 5m</button>
+          <button class="preset-chip" data-preset="focus" data-time="3000">Deep Focus 50m</button>
+          <button class="preset-chip" data-preset="workout" data-time="45">Workout 45s</button>
+          <button class="preset-chip" data-preset="tea" data-time="180">Tea Steeping 3m</button>
+          <button class="preset-chip custom-chip" id="open-custom-btn">Custom...</button>
+        </div>
+
+        <!-- Progress Ring & Digital Display -->
+        <div class="timer-display-container">
+          <svg class="progress-ring" viewBox="0 0 240 240">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00F2FE" />
+                <stop offset="50%" stop-color="#4FACFE" />
+                <stop offset="100%" stop-color="#FF2A85" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="120" cy="120" r="100"></circle>
+            <circle id="progress-circle" class="ring-progress" cx="120" cy="120" r="100"></circle>
+          </svg>
+          <div class="timer-center-content">
+            <div id="time-display-days" class="days-text hidden">0 DAYS</div>
+            <div id="time-display" class="time-text">25:00</div>
+            <div id="timer-status" class="status-badge">READY</div>
+          </div>
+        </div>
+
+        <!-- Quick Boosters -->
+        <div class="boosters-row">
+          <button id="minus-10s-btn" class="booster-btn">-10s</button>
+          <button id="plus-1m-btn" class="booster-btn highlight">+1m</button>
+        </div>
+
+        <!-- Main Controls -->
+        <div class="controls-row">
+          <button id="reset-btn" class="control-circle-btn secondary" title="Reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M21.5 2v6h-6"></path>
+              <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+          </button>
+          
+          <button id="play-pause-btn" class="control-circle-btn primary" title="Start / Pause">
+            <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Event Countdowns View -->
+      <section id="events-view" class="view-section">
+        <div class="section-header">
+          <h2>Upcoming Events</h2>
+          <button id="add-event-btn" class="btn-primary-sm">+ Add Event</button>
+        </div>
+
+        <div id="events-list" class="events-grid">
+          <!-- Dynamically inserted event cards -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="timer-view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Quick Timer</span>
+      </button>
+      <button class="nav-item" data-target="events-view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Event Countdowns</span>
+      </button>
+    </nav>
+
+    <!-- Custom Timer Modal -->
+    <div id="custom-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3>Set Custom Duration</h3>
+        <div class="picker-row">
+          <div class="picker-group">
+            <input type="number" id="custom-hours" min="0" max="99" value="0">
+            <label>Hours</label>
+          </div>
+          <div class="picker-group">
+            <input type="number" id="custom-minutes" min="0" max="59" value="15">
+            <label>Minutes</label>
+          </div>
+          <div class="picker-group">
+            <input type="number" id="custom-seconds" min="0" max="59" value="0">
+            <label>Seconds</label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancel-custom-btn" class="btn-secondary">Cancel</button>
+          <button id="apply-custom-btn" class="btn-primary">Apply Timer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div id="event-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3>Add Event Countdown</h3>
+        <div class="input-group">
+          <label for="event-title-input">Event Name</label>
+          <input type="text" id="event-title-input" placeholder="e.g. Vacation, Birthday Party, Exam">
+        </div>
+        
+        <div class="input-group">
+          <label for="event-category-select">Category</label>
+          <select id="event-category-select" class="modal-select">
+            <option value="🎉 Birthday">🎉 Birthday</option>
+            <option value="🚀 Product Launch">🚀 Product Launch</option>
+            <option value="✈️ Vacation & Travel">✈️ Vacation & Travel</option>
+            <option value="🎓 Exam & Study">🎓 Exam & Study</option>
+            <option value="🏆 Goal & Milestone">🏆 Goal & Milestone</option>
+            <option value="💼 Work & Meeting">💼 Work & Meeting</option>
+            <option value="⏱️ General Event" selected>⏱️ General Event</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="event-datetime-input">Target Date & Time</label>
+          <input type="datetime-local" id="event-datetime-input" class="modal-input">
+        </div>
+
+        <div class="relative-presets-label">Quick Selection:</div>
+        <div class="quick-date-chips">
+          <button type="button" class="date-preset-chip" data-offset-min="60">+1 Hour</button>
+          <button type="button" class="date-preset-chip" data-offset-hours="24">+1 Day</button>
+          <button type="button" class="date-preset-chip" data-offset-days="7">+1 Week</button>
+          <button type="button" class="date-preset-chip" data-offset-days="30">+30 Days</button>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancel-event-btn" class="btn-secondary">Cancel</button>
+          <button id="save-event-btn" class="btn-primary">Start Countdown</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
